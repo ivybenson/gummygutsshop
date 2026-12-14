@@ -1,0 +1,16 @@
+---
+import Base from '../../layouts/Base.astro';
+import ShopGrid from '../../components/ShopGrid.astro';
+import { categories } from '../../site.config';
+
+export function getStaticPaths() {
+  return categories.map((c) => ({ params: { category: c.slug }, props: { label: c.label } }));
+}
+
+const { category } = Astro.params;
+const { label } = Astro.props;
+---
+
+<Base title={label}>
+  <ShopGrid category={category} />
+</Base>

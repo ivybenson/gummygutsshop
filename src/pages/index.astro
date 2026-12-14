@@ -1,0 +1,141 @@
+---
+import { Image } from 'astro:assets';
+import Base from '../layouts/Base.astro';
+import Bow from '../components/Bow.astro';
+import ProductCard from '../components/ProductCard.astro';
+import { site, categories } from '../site.config';
+import { getProducts, url } from '../lib';
+
+const products = await getProducts();
+const newIn = products.slice(0, 8);
+
+// Each category tile uses the newest photo in that category.
+const tiles = categories
+  .map((c) => ({ ...c, cover: products.find((p) => p.data.category === c.slug) }))
+  .filter((t) => t.cover);
+const tileColors = ['var(--pink)', 'var(--mint)', 'var(--butter)', 'var(--lilac)'];
+---
+
+<Base>
+  <section class="hero gingham">
+    <div class="hero-card">
+      <Bow size={72} />
+      <p class="kicker">handmade beaded jewelry</p>
+      <h1>{site.name}</h1>
+      <p class="tagline">{site.tagline}</p>
+      <a class="btn" href={url('shop/')}>shop the collection</a>
+    </div>
+  </section>
+
+  {
+    tiles.length > 0 && (
+      <section class="wrap">
+        <h2 class="section-title">browse by type</h2>
+        <div class="tiles">
+          {tiles.map((t, i) => (
+            <a class="tile" href={url(`shop/${t.slug}/`)} style={`--tile:${tileColors[i % 4]}`}>
+              <Image src={t.cover!.data.images[0]} alt="" widths={[300, 500]} sizes="(max-width: 700px) 50vw, 280px" />
+              <span>{t.label}</span>
+            </a>
+          ))}
+        </div>
+      </section>
+    )
+  }
+
+  <section class="wrap">
+    <h2 class="section-title">new in</h2>
+    {
+      newIn.length ? (
+        <div class="grid">
+          {newIn.map((p, i) => (
+            <ProductCard product={p} index={i} />
+          ))}
+        </div>
+      ) : (
+        <p class="empty">pieces coming soon ♡</p>
+      )
+    }
+    <p class="more"><a class="btn secondary" href={url('shop/')}>see everything</a></p>
+  </section>
+</Base>
+
+<style>
+  .hero {
+    display: grid;
+    place-items: center;
+    min-height: min(70vh, 620px);
+    padding: 3rem 1.25rem;
+  }
+  .hero-card {
+    background: var(--cream);
+    border: 4px solid #fff;
+    outline: 3px dashed var(--pink);
+    outline-offset: -14px;
+    border-radius: 32px;
+    padding: 2.5rem clamp(1.5rem, 6vw, 4.5rem) 2.75rem;
+    text-align: center;
+    box-shadow: 0 12px 40px rgba(255, 79, 163, 0.25);
+    max-width: 620px;
+  }
+  .hero-card :global(svg) {
+    margin: 0 auto 0.5rem;
+  }
+  .kicker {
+    margin: 0;
+    text-transform: uppercase;
+    letter-spacing: 0.15em;
+    font-size: 0.8rem;
+    font-weight: 700;
+    color: var(--ink-soft);
+  }
+  h1 {
+    font-size: clamp(2.8rem, 8vw, 5rem);
+    color: var(--pink-deep);
+    margin: 0.2rem 0 0.3rem;
+    text-shadow: 3px 3px 0 var(--butter);
+  }
+  .tagline {
+    font-family: var(--font-hand);
+    font-size: 1.7rem;
+    margin: 0 0 1.5rem;
+  }
+  .tiles {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 1rem;
+  }
+  .tile {
+    position: relative;
+    aspect-ratio: 3 / 4;
+    border-radius: var(--radius);
+    overflow: hidden;
+    border: 5px solid var(--tile);
+    text-decoration: none;
+  }
+  .tile :global(img) {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.3s;
+  }
+  .tile:hover :global(img) {
+    transform: scale(1.05);
+  }
+  .tile span {
+    position: absolute;
+    left: 50%;
+    bottom: 1rem;
+    transform: translateX(-50%);
+    background: var(--tile);
+    padding: 0.35rem 1.1rem;
+    border-radius: 99px;
+    font-family: var(--font-display);
+    font-weight: 600;
+    white-space: nowrap;
+  }
+  .more {
+    text-align: center;
+    margin-top: 3rem;
+  }
+</style>

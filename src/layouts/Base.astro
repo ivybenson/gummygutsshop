@@ -1,0 +1,136 @@
+---
+import '../styles/global.css';
+import Bow from '../components/Bow.astro';
+import { site, categories } from '../site.config';
+import { url } from '../lib';
+
+interface Props {
+  title?: string;
+  description?: string;
+}
+const { title, description = site.description } = Astro.props;
+const pageTitle = title ? `${title} · ${site.name}` : site.name;
+const path = Astro.url.pathname;
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link rel="icon" type="image/svg+xml" href={url('favicon.svg')} />
+    <title>{pageTitle}</title>
+    <meta name="description" content={description} />
+    <meta property="og:title" content={pageTitle} />
+    <meta property="og:description" content={description} />
+  </head>
+  <body>
+    <header class="site-header">
+      <div class="wrap bar">
+        <a href={url()} class="logo">
+          <Bow size={34} />
+          <span>{site.name}</span>
+        </a>
+        <nav aria-label="Main">
+          <a href={url('shop/')} aria-current={path.endsWith('/shop/') ? 'page' : undefined}>shop all</a>
+          {
+            categories.map((c) => (
+              <a
+                href={url(`shop/${c.slug}/`)}
+                aria-current={path.includes(`/shop/${c.slug}/`) ? 'page' : undefined}
+              >
+                {c.label}
+              </a>
+            ))
+          }
+          <a href={url('about/')} aria-current={path.includes('/about/') ? 'page' : undefined}>about</a>
+        </nav>
+      </div>
+    </header>
+
+    <main>
+      <slot />
+    </main>
+
+    <footer class="site-footer">
+      <div class="wrap">
+        <Bow size={28} color="#fff" />
+        <p>{site.tagline}</p>
+        <p class="links">
+          {site.instagram && <a href={`https://instagram.com/${site.instagram}`}>instagram</a>}
+          {site.email && <a href={`mailto:${site.email}`}>email</a>}
+        </p>
+        <p class="small">© {new Date().getFullYear()} {site.name}</p>
+      </div>
+    </footer>
+  </body>
+</html>
+
+<style>
+  .site-header {
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    background: rgba(255, 250, 252, 0.92);
+    backdrop-filter: blur(8px);
+    border-bottom: 3px dotted var(--pink);
+  }
+  .bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem 1.5rem;
+    padding-top: 0.8rem;
+    padding-bottom: 0.8rem;
+  }
+  .logo {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    text-decoration: none;
+    font-family: var(--font-display);
+    font-weight: 600;
+    font-size: 1.5rem;
+    color: var(--pink-deep);
+  }
+  nav {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem 1.1rem;
+    font-family: var(--font-display);
+    font-weight: 500;
+  }
+  nav a {
+    text-decoration: none;
+    padding: 0.15rem 0;
+    border-bottom: 3px solid transparent;
+  }
+  nav a:hover,
+  nav a[aria-current='page'] {
+    border-color: var(--pink);
+  }
+  .site-footer {
+    margin-top: 5rem;
+    background: var(--pink);
+    color: #fff;
+    text-align: center;
+    padding: 2.5rem 0 2rem;
+    font-family: var(--font-display);
+  }
+  .site-footer :global(svg) {
+    margin: 0 auto;
+  }
+  .site-footer p {
+    margin: 0.4rem 0;
+  }
+  .links {
+    display: flex;
+    gap: 1.2rem;
+    justify-content: center;
+  }
+  .small {
+    font-size: 0.85rem;
+    opacity: 0.85;
+  }
+</style>

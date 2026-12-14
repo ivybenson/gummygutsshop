@@ -1,0 +1,155 @@
+@import '@fontsource/fredoka/500.css';
+@import '@fontsource/fredoka/600.css';
+@import '@fontsource/nunito/400.css';
+@import '@fontsource/nunito/700.css';
+@import '@fontsource/caveat/600.css';
+
+:root {
+  /* Harajuku candy palette */
+  --pink: #ff8fc7;
+  --pink-soft: #ffe1ef;
+  --pink-deep: #ff4fa3;
+  --bow-red: #e8174a;
+  --lilac: #dcc8ff;
+  --mint: #c4f3e4;
+  --butter: #fff1a8;
+  --cream: #fffafc;
+  --ink: #4b2638;
+  --ink-soft: #8a5a70;
+
+  --font-display: 'Fredoka', system-ui, sans-serif;
+  --font-body: 'Nunito', system-ui, sans-serif;
+  --font-hand: 'Caveat', cursive;
+
+  --radius: 18px;
+  --max: 1200px;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--cream);
+  color: var(--ink);
+  font-family: var(--font-body);
+  line-height: 1.6;
+}
+
+img {
+  max-width: 100%;
+  height: auto;
+  display: block;
+}
+
+a {
+  color: inherit;
+}
+
+h1,
+h2,
+h3 {
+  font-family: var(--font-display);
+  font-weight: 600;
+  line-height: 1.15;
+  margin: 0 0 0.5em;
+}
+
+.wrap {
+  max-width: var(--max);
+  margin: 0 auto;
+  padding: 0 1.25rem;
+}
+
+.section-title {
+  font-size: clamp(1.6rem, 3vw, 2.2rem);
+  text-align: center;
+  margin: 3.5rem 0 1.75rem;
+}
+
+.section-title::after {
+  content: '';
+  display: block;
+  width: 64px;
+  height: 6px;
+  margin: 0.6rem auto 0;
+  border-radius: 99px;
+  background: repeating-linear-gradient(90deg, var(--pink) 0 10px, var(--butter) 10px 20px, var(--mint) 20px 30px);
+}
+
+.btn {
+  display: inline-block;
+  padding: 0.8rem 1.8rem;
+  border-radius: 99px;
+  background: var(--bow-red);
+  color: #fff;
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 1.05rem;
+  text-decoration: none;
+  box-shadow: 0 4px 0 #a80f34;
+  transition: transform 0.15s, box-shadow 0.15s;
+}
+
+.btn:hover {
+  transform: translateY(2px);
+  box-shadow: 0 2px 0 #a80f34;
+}
+
+.btn.secondary {
+  background: #fff;
+  color: var(--ink);
+  box-shadow: 0 4px 0 var(--pink);
+}
+
+/* Pink gingham, used in the hero and page banners */
+.gingham {
+  background-color: #fff;
+  background-image:
+    linear-gradient(90deg, rgba(255, 143, 199, 0.45) 50%, transparent 50%),
+    linear-gradient(rgba(255, 143, 199, 0.45) 50%, transparent 50%);
+  background-size: 48px 48px;
+}
+
+/* Product grid */
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+  gap: 2.5rem 1.75rem;
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.6rem;
+  margin: 0 0 2.5rem;
+}
+
+.chip {
+  padding: 0.4rem 1.1rem;
+  border-radius: 99px;
+  border: 2px solid var(--pink);
+  text-decoration: none;
+  font-family: var(--font-display);
+  font-weight: 500;
+  background: #fff;
+}
+
+.chip[aria-current='page'] {
+  background: var(--pink);
+  color: #fff;
+}
+
+.empty {
+  text-align: center;
+  color: var(--ink-soft);
+  padding: 3rem 0;
+}

@@ -1,0 +1,10 @@
+{
+  "name": "Sea Turtle Bracelet",
+  "category": "bracelets",
+  "images": [
+    "../../assets/products/sea-turtle-bracelet-1.jpg",
+    "../../assets/products/sea-turtle-bracelet-2.jpg",
+    "../../assets/products/sea-turtle-bracelet-3.jpg"
+  ],
+  "added": "2026-11-22"
+}

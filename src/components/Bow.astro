@@ -1,0 +1,25 @@
+---
+// A simple ribbon bow, used as the brand mark.
+interface Props {
+  size?: number;
+  color?: string;
+  class?: string;
+}
+const { size = 40, color = 'var(--bow-red)', class: className } = Astro.props;
+---
+
+<svg
+  class={className}
+  width={size}
+  height={size * 0.7}
+  viewBox="0 0 100 70"
+  aria-hidden="true"
+  fill={color}
+>
+  <path d="M50 35 C35 10 8 0 4 18 C0 36 22 50 50 35 Z" />
+  <path d="M50 35 C65 10 92 0 96 18 C100 36 78 50 50 35 Z" />
+  <path d="M46 38 L34 68 L44 64 L50 42 Z" />
+  <path d="M54 38 L66 68 L56 64 L50 42 Z" />
+  <ellipse cx="50" cy="35" rx="9" ry="10" />
+  <ellipse cx="50" cy="33" rx="4" ry="3" fill="rgba(255,255,255,0.45)" />
+</svg>

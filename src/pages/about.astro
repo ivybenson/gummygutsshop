@@ -1,0 +1,56 @@
+---
+import Base from '../layouts/Base.astro';
+import Bow from '../components/Bow.astro';
+import { site } from '../site.config';
+---
+
+<Base title="about">
+  <section class="wrap about">
+    <div class="note">
+      <Bow size={56} />
+      <h1>hi, welcome to {site.name}!</h1>
+      <p>
+        Write a little about yourself here: how you got into beading, what inspires each piece, and how
+        commissions or orders work.
+      </p>
+      <p>Edit this text in <code>src/pages/about.astro</code>.</p>
+      {
+        (site.instagram || site.email) && (
+          <p class="contact">
+            {site.instagram && <a href={`https://instagram.com/${site.instagram}`}>@{site.instagram}</a>}
+            {site.email && <a href={`mailto:${site.email}`}>{site.email}</a>}
+          </p>
+        )
+      }
+    </div>
+  </section>
+</Base>
+
+<style>
+  .about {
+    padding-top: 3rem;
+  }
+  .note {
+    max-width: 640px;
+    margin: 0 auto;
+    background: #fff;
+    border-radius: var(--radius);
+    padding: 2.5rem 2rem;
+    text-align: center;
+    border: 3px dashed var(--pink);
+    font-size: 1.1rem;
+  }
+  .note :global(svg) {
+    margin: 0 auto 0.5rem;
+  }
+  h1 {
+    color: var(--pink-deep);
+  }
+  .contact {
+    display: flex;
+    gap: 1.5rem;
+    justify-content: center;
+    font-family: var(--font-display);
+    font-weight: 600;
+  }
+</style>

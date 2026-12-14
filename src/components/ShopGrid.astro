@@ -1,0 +1,60 @@
+---
+// Shared by /shop/ and /shop/<category>/.
+import ProductCard from './ProductCard.astro';
+import { categories } from '../site.config';
+import { getProducts, url } from '../lib';
+
+interface Props {
+  category?: string;
+}
+const { category } = Astro.props;
+const all = await getProducts();
+const products = category ? all.filter((p) => p.data.category === category) : all;
+const label = categories.find((c) => c.slug === category)?.label ?? 'shop all';
+---
+
+<section class="banner gingham">
+  <h1>{label}</h1>
+</section>
+
+<div class="wrap">
+  <nav class="chips" aria-label="Categories">
+    <a class="chip" href={url('shop/')} aria-current={!category ? 'page' : undefined}>all</a>
+    {
+      categories.map((c) => (
+        <a class="chip" href={url(`shop/${c.slug}/`)} aria-current={c.slug === category ? 'page' : undefined}>
+          {c.label}
+        </a>
+      ))
+    }
+  </nav>
+
+  {
+    products.length ? (
+      <div class="grid">
+        {products.map((p, i) => (
+          <ProductCard product={p} index={i} />
+        ))}
+      </div>
+    ) : (
+      <p class="empty">nothing here yet ♡</p>
+    )
+  }
+</div>
+
+<style>
+  .banner {
+    padding: 3rem 1rem;
+    text-align: center;
+    margin-bottom: 2rem;
+  }
+  h1 {
+    display: inline-block;
+    margin: 0;
+    background: var(--cream);
+    padding: 0.4rem 1.6rem;
+    border-radius: 99px;
+    color: var(--pink-deep);
+    font-size: clamp(1.8rem, 5vw, 2.8rem);
+  }
+</style>

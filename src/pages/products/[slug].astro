@@ -1,0 +1,171 @@
+---
+import { Image } from 'astro:assets';
+import Base from '../../layouts/Base.astro';
+import ProductCard from '../../components/ProductCard.astro';
+import { site, categories } from '../../site.config';
+import { getProducts, url, formatPrice } from '../../lib';
+
+export async function getStaticPaths() {
+  const products = await getProducts();
+  return products.map((product) => ({
+    params: { slug: product.id },
+    props: { product, products },
+  }));
+}
+
+const { product, products } = Astro.props;
+const { name, images, price, soldOut, description, category } = product.data;
+const categoryLabel = categories.find((c) => c.slug === category)?.label ?? category;
+const related = products.filter((p) => p.data.category === category && p.id !== product.id).slice(0, 4);
+const ask = site.email
+  ? `mailto:${site.email}?subject=${encodeURIComponent(`About: ${name}`)}`
+  : site.instagram
+    ? `https://instagram.com/${site.instagram}`
+    : '';
+---
+
+<Base title={name} description={description}>
+  <article class="wrap product">
+    <div class="gallery">
+      <div class="main">
+        <Image
+          id="main-photo"
+          src={images[0]}
+          alt={name}
+          widths={[500, 800, 1200]}
+          sizes="(max-width: 800px) 95vw, 560px"
+          loading="eager"
+        />
+      </div>
+      {
+        images.length > 1 && (
+          <div class="thumbs">
+            {images.map((img, i) => (
+              <button type="button" class="thumb" aria-label={`Photo ${i + 1}`} aria-pressed={i === 0 ? 'true' : 'false'}>
+                <Image src={img} alt="" width={120} widths={[120, 240]} sizes="80px" />
+                <template>
+                  <Image src={img} alt={name} widths={[500, 800, 1200]} sizes="(max-width: 800px) 95vw, 560px" />
+                </template>
+              </button>
+            ))}
+          </div>
+        )
+      }
+    </div>
+
+    <div class="info">
+      <a class="crumb" href={url(`shop/${category}/`)}>← {categoryLabel}</a>
+      <h1>{name}</h1>
+      {price !== undefined && <p class="price">{formatPrice(price)}</p>}
+      {soldOut && <p class="sold">sold out ♡</p>}
+      {description && <p class="desc">{description}</p>}
+      {ask && <a class="btn" href={ask}>{soldOut ? 'ask about a custom one' : 'ask about this piece'}</a>}
+    </div>
+  </article>
+
+  {
+    related.length > 0 && (
+      <section class="wrap">
+        <h2 class="section-title">you might also like</h2>
+        <div class="grid">
+          {related.map((p, i) => (
+            <ProductCard product={p} index={i} />
+          ))}
+        </div>
+      </section>
+    )
+  }
+</Base>
+
+<script>
+  // Swap the main photo when a thumbnail is clicked.
+  const main = document.querySelector<HTMLImageElement>('#main-photo');
+  document.querySelectorAll<HTMLButtonElement>('.thumb').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const big = btn.querySelector('template')?.content.querySelector('img');
+      if (!main || !big) return;
+      main.src = big.src;
+      main.srcset = big.srcset;
+      document.querySelectorAll('.thumb').forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
+    });
+  });
+</script>
+
+<style>
+  .product {
+    display: grid;
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+    gap: 3rem;
+    padding-top: 2.5rem;
+    align-items: start;
+  }
+  @media (max-width: 800px) {
+    .product {
+      grid-template-columns: 1fr;
+      gap: 1.5rem;
+    }
+  }
+  .main {
+    background: #fff;
+    padding: 14px;
+    border-radius: 6px;
+    box-shadow: 0 8px 24px rgba(75, 38, 56, 0.12);
+  }
+  .main :global(img) {
+    width: 100%;
+    aspect-ratio: 4 / 5;
+    object-fit: cover;
+    background: var(--pink-soft);
+  }
+  .thumbs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.6rem;
+    margin-top: 1rem;
+  }
+  .thumb {
+    padding: 0;
+    border: 3px solid transparent;
+    border-radius: 10px;
+    overflow: hidden;
+    cursor: pointer;
+    background: none;
+    width: 76px;
+    height: 76px;
+  }
+  .thumb[aria-pressed='true'] {
+    border-color: var(--pink-deep);
+  }
+  .thumb :global(img) {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .crumb {
+    font-family: var(--font-display);
+    text-decoration: none;
+    color: var(--ink-soft);
+  }
+  h1 {
+    font-size: clamp(2rem, 4vw, 2.8rem);
+    margin-top: 0.6rem;
+    color: var(--pink-deep);
+  }
+  .price {
+    font-size: 1.4rem;
+    font-weight: 700;
+    margin: 0 0 0.5rem;
+  }
+  .sold {
+    display: inline-block;
+    background: var(--lilac);
+    padding: 0.2rem 0.9rem;
+    border-radius: 99px;
+    font-family: var(--font-display);
+    margin: 0 0 1rem;
+  }
+  .desc {
+    white-space: pre-line;
+    margin: 0 0 1.75rem;
+  }
+</style>
